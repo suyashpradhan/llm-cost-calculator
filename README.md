@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LLM Cost Calculator
+
+An interactive tool for quantifying and optimizing LLM production costs. Uses real tokenizer counts and 2026 model pricing to estimate monthly spend, then models five optimization levers so you can see the impact of each — individually and stacked.
+
+Everything runs 100% client-side. No data leaves your browser.
+
+## Features
+
+- **Real token counting** — tokens are counted with `js-tiktoken` (`cl100k_base`), not estimated.
+- **Real 2026 pricing** — Anthropic (Haiku 4.5, Sonnet 4.6, Opus 4.6) and OpenAI (GPT-4o, GPT-4o mini), with separate input, output, and cached-input rates.
+- **Workload modeling** — configure calls/month, system/user/history/output token budgets, workload type, and agent turns.
+- **Five optimization levers** — toggle each and watch cost update live:
+  - **Model Routing** (−40–70%) — send simple calls to a cheaper model
+  - **Prompt Caching** (−45–90%) — cache the static portion of prompts
+  - **Compaction** (−30–60%) — shrink conversation history
+  - **Batching** (−50%) — route eligible calls through batch APIs
+  - **Output Optimization** (−10–20%) — reduce output tokens (the priciest tokens)
+- **Live dashboard** — animated monthly-cost breakdown reflecting active levers. Levers stack: combined 60–80% reduction is achievable.
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to view the app.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `npm run dev` — start the development server
+- `npm run build` — production build (static export to `out/`)
+- `npm start` — serve the production build
 
-## Learn More
+## Tech Stack
 
-To learn more about Next.js, take a look at the following resources:
+- [Next.js 16](https://nextjs.org) (App Router, static export)
+- React 19
+- [Tailwind CSS v4](https://tailwindcss.com)
+- [framer-motion](https://www.framer.com/motion/) for animated values
+- [js-tiktoken](https://github.com/dqbd/tiktoken) for tokenization
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project Structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```text
+app/           Next.js App Router — layout, page, global styles
+components/     UI panels (Workload, Levers, CostDashboard, AnimatedNumber)
+hooks/          useTiktoken — client-side token counting
+lib/            pricing.ts (model rates), calculator.ts (cost + lever math)
+```
 
-## Deploy on Vercel
+## Notes
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Pricing is current as of **June 2026** (USD per million tokens) and lives in [`lib/pricing.ts`](lib/pricing.ts). Update it there as rates change.
+- Cost and lever math lives in [`lib/calculator.ts`](lib/calculator.ts).
